@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Practica2-Kotlin</string>
+    <string name="atras">atras</string>
+    <string name="titulo">titulo</string>
 </resources>
