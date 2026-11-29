@@ -46,25 +46,19 @@ import com.example.ud4_ejerciciotarea.modelo.TareaUIState
 
 @Composable
 fun PantallaInicio(
-    tareaUIState: TareaUIState,
-    onBotonSiguientePulsado: (String) -> Unit,
+    onBotonSiguientePulsado: () -> Unit,
     modifier: Modifier = Modifier,
     tareaViewModel: TareaViewModel = viewModel()
 ) {
     val uIState by tareaViewModel.tareaUIState.collectAsState()
 
-    // La lista de módulos se encuentra en el fichero Datos.kt
-    var eleccModulo by remember { mutableStateOf(listaModulos[0])}
-
-    // Variable para poder establecer el foco en el elemento deseado cuando se pulsa el botón (TextField de título)
+    var eleccModulo by remember { mutableStateOf(listaModulos[0]) }
     val focusRequester = remember { FocusRequester() }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
@@ -86,28 +80,19 @@ fun PantallaInicio(
         Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
-            // El título a mostrar será el que está almacenado en el uIState
             value = uIState.tarea.titulo,
-            label = {Text (text = stringResource(R.string.titulo)) },
-            onValueChange = {
-                // Al escribir el título lo actualizamos en nuestro ViewModel
-                tareaViewModel.actualizarTitulo(it)
-            },
+            label = { Text(text = stringResource(R.string.titulo)) },
+            onValueChange = { tareaViewModel.actualizarTitulo(it) },
             singleLine = true,
-            modifier = Modifier.focusRequester(focusRequester) // Establecemos el foco en este elemento
+            modifier = Modifier.focusRequester(focusRequester)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
         OutlinedTextField(
-            // La descripción a mostrar será el que está almacenado en el uIState
             value = uIState.tarea.descripcion,
-            label = {Text (text = stringResource(R.string.descripcion)) },
-            onValueChange = {
-                // Al escribir el título lo actualizamos en nuestro ViewModel
-                tareaViewModel.actualizarDescripcion(it)
-            },
-            modifier = Modifier
+            label = { Text(text = stringResource(R.string.descripcion)) },
+            onValueChange = { tareaViewModel.actualizarDescripcion(it) }
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -120,7 +105,7 @@ fun PantallaInicio(
         )
 
         Row(
-            Modifier
+            modifier = Modifier
                 .selectableGroup()
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
@@ -131,7 +116,6 @@ fun PantallaInicio(
                         selected = (modulo == eleccModulo),
                         onClick = {
                             eleccModulo = modulo
-                            // Al seleccionar el módulo lo actualizamos en nuestro ViewModel
                             tareaViewModel.actualizarModulo(modulo)
                         }
                     ),
@@ -141,14 +125,14 @@ fun PantallaInicio(
                         selected = (modulo == eleccModulo),
                         onClick = {
                             eleccModulo = modulo
-                            // Al seleccionar el módulo lo actualizamos en nuestro ViewModel
                             tareaViewModel.actualizarModulo(modulo)
-                        })
+                        }
+                    )
                     Text(text = modulo)
                 }
             }
-
         }
+
         Spacer(modifier = Modifier.height(20.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -159,34 +143,33 @@ fun PantallaInicio(
                 modifier = Modifier.padding(10.dp)
             )
             Switch(
-                // El valor de urgente será el que está almacenado en el uIState
                 checked = uIState.tarea.urgente,
-                onCheckedChange = {
-                    // Al inidicar o no si es urgente lo actualizamos en nuestro ViewModel
-                    tareaViewModel.actualizarUrgente(it)
-                }
+                onCheckedChange = { tareaViewModel.actualizarUrgente(it) }
             )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Button(
-            onClick = {
-                tareaViewModel.insertarTarea()
-                focusRequester.requestFocus() // Una vez insertada la tarea asignamos el foco al TextField de título.
-            },
-            modifier = Modifier.padding(start = 10.dp)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(R.string.insertar),
-                fontWeight = FontWeight.Bold
-            )
+            Button(
+                onClick = {
+                    tareaViewModel.insertarTarea()
+                    focusRequester.requestFocus()
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.insertar),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            BotonSiguiente(onClick = onBotonSiguientePulsado)
         }
 
-        BotonSiguiente(onClick = {onBotonSiguientePulsado})
-
         HorizontalDivider(modifier = Modifier.padding(5.dp))
-
     }
 }
 
@@ -194,11 +177,8 @@ fun PantallaInicio(
 fun BotonSiguiente(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
-){
-    Button(onClick = onClick) {
-        Text(
-            text = stringResource(R.string.siguiente),
-            modifier = modifier
-        )
+) {
+    Button(onClick = onClick, modifier = modifier) {
+        Text(text = stringResource(R.string.siguiente))
     }
 }

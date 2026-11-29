@@ -7,5 +7,9 @@
     <string name="urgente">Urgente</string>
     <string name="descripcion">Descripción</string>
     <string name="insertar">Insertar</string>
-    <string name="siguiente">siguiente</string>
+    <string name="pantalla_materias">Insertar Tareas</string>
+    <string name="pantalla_listas">Lista de Tareas</string>
+    <string name="siguiente">Ver tareas</string>
+    <string name="volver">Volver</string>
+    <string name="atras">Atrás</string>
 </resources>

@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import com.example.ud4_ejerciciotarea.R
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.R
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,17 +26,16 @@ import androidx.navigation.compose.rememberNavController
 import com.example.ud4_ejerciciotarea.modelo.TareaUIState
 import com.example.ud4_ejerciciotarea.ui.theme.arrow_back
 
-enum class Pantallas(@StringRes val titulo: String) {
-    PantallaMaterias(titulo = "PantallaMaterias"),
-    PantallaListas(titulo = "PantallaListas")
+enum class Pantallas(@StringRes val titulo: Int) {
+    PantallaMaterias(titulo = R.string.pantalla_materias),
+    PantallaListas(titulo = R.string.pantalla_listas)
 }
 
 @Composable
-fun UD4EjercicioTareasApp (
+fun UD4EjercicioTareasApp(
     viewModel: TareaViewModel = viewModel(),
     navController: NavHostController = rememberNavController()
 ) {
-
     val pilaRetroceso by navController.currentBackStackEntryAsState()
 
     val pantallaActual = Pantallas.valueOf(
@@ -48,7 +47,7 @@ fun UD4EjercicioTareasApp (
             AppTopBar(
                 pantallaActual = pantallaActual,
                 puedeNavegarAtras = navController.previousBackStackEntry != null,
-                onNavegarAtras = {navController.navigateUp()}
+                onNavegarAtras = { navController.navigateUp() }
             )
         }
     ) { innerPadding ->
@@ -60,9 +59,9 @@ fun UD4EjercicioTareasApp (
             startDestination = Pantallas.PantallaMaterias.name,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable (route = Pantallas.PantallaMaterias.name) {
+            composable(route = Pantallas.PantallaMaterias.name) {
                 PantallaInicio(
-                    TareaUIState = uiState,
+                    tareaViewModel = viewModel,
                     onBotonSiguientePulsado = {
                         navController.navigate(Pantallas.PantallaListas.name)
                     },
@@ -70,10 +69,12 @@ fun UD4EjercicioTareasApp (
                 )
             }
 
-            composable (route = Pantallas.PantallaListas.name) {
+            composable(route = Pantallas.PantallaListas.name) {
                 SegundaPantalla(
-                    TareaUIState = uiState,
-                    onBotonInicioPulsado = {navController.popBackStack(Pantallas.PantallaMaterias.name, inclusive = false)},
+                    uIState = uiState,
+                    onBotonInicioPulsado = {
+                        navController.popBackStack(Pantallas.PantallaMaterias.name, inclusive = false)
+                    },
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -88,18 +89,18 @@ fun AppTopBar(
     puedeNavegarAtras: Boolean,
     onNavegarAtras: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     TopAppBar(
-        title = { Text(text = "titulo") },
+        title = { Text(text = stringResource(id = pantallaActual.titulo)) },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),
         navigationIcon = {
-            if(puedeNavegarAtras) {
+            if (puedeNavegarAtras) {
                 IconButton(onClick = onNavegarAtras) {
                     Icon(
                         imageVector = arrow_back,
-                        contentDescription = "atras"
+                        contentDescription = stringResource(id = R.string.atras)
                     )
                 }
             }
