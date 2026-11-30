@@ -47,10 +47,16 @@ import com.example.ud4_ejerciciotarea.modelo.TareaUIState
 @Composable
 fun PantallaInicio(
     onBotonSiguientePulsado: () -> Unit,
+    onValueChangeTitulo: (String) -> Unit,
+    onValueChangeDescripcion: (String) -> Unit,
+    onCliclModulo: (String) -> Unit,
+    onValueChangeUrgente: (Boolean) -> Unit,
+    onValueChangeInsertarTarea: () -> Unit,
+    onValueChangeListarTarea: () -> Unit,
+
     modifier: Modifier = Modifier,
-    tareaViewModel: TareaViewModel = viewModel()
 ) {
-    val uIState by tareaViewModel.tareaUIState.collectAsState()
+    var uIState by remember { mutableStateOf() }
 
     var eleccModulo by remember { mutableStateOf(listaModulos[0]) }
     val focusRequester = remember { FocusRequester() }
@@ -82,7 +88,7 @@ fun PantallaInicio(
         OutlinedTextField(
             value = uIState.tarea.titulo,
             label = { Text(text = stringResource(R.string.titulo)) },
-            onValueChange = { tareaViewModel.actualizarTitulo(it) },
+            onValueChange = { onValueChangeTitulo },
             singleLine = true,
             modifier = Modifier.focusRequester(focusRequester)
         )
@@ -92,7 +98,7 @@ fun PantallaInicio(
         OutlinedTextField(
             value = uIState.tarea.descripcion,
             label = { Text(text = stringResource(R.string.descripcion)) },
-            onValueChange = { tareaViewModel.actualizarDescripcion(it) }
+            onValueChange = { onValueChangeDescripcion }
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -116,7 +122,7 @@ fun PantallaInicio(
                         selected = (modulo == eleccModulo),
                         onClick = {
                             eleccModulo = modulo
-                            tareaViewModel.actualizarModulo(modulo)
+                            onCliclModulo
                         }
                     ),
                     verticalAlignment = Alignment.CenterVertically
@@ -125,7 +131,7 @@ fun PantallaInicio(
                         selected = (modulo == eleccModulo),
                         onClick = {
                             eleccModulo = modulo
-                            tareaViewModel.actualizarModulo(modulo)
+                            onCliclModulo
                         }
                     )
                     Text(text = modulo)
@@ -144,7 +150,7 @@ fun PantallaInicio(
             )
             Switch(
                 checked = uIState.tarea.urgente,
-                onCheckedChange = { tareaViewModel.actualizarUrgente(it) }
+                onCheckedChange = { onValueChangeUrgente}
             )
         }
 
@@ -156,7 +162,7 @@ fun PantallaInicio(
         ) {
             Button(
                 onClick = {
-                    tareaViewModel.insertarTarea()
+                    onValueChangeInsertarTarea
                     focusRequester.requestFocus()
                 }
             ) {

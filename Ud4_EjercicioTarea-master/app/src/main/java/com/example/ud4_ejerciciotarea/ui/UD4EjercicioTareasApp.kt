@@ -61,7 +61,8 @@ fun UD4EjercicioTareasApp(
         ) {
             composable(route = Pantallas.PantallaMaterias.name) {
                 PantallaInicio(
-                    tareaViewModel = viewModel,
+                    uiState = uiState,
+
                     onBotonSiguientePulsado = {
                         navController.navigate(Pantallas.PantallaListas.name)
                     },
