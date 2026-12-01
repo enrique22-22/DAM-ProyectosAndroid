@@ -27,60 +27,49 @@ import com.example.ud4_ejerciciotarea.modelo.TareaUIState
 @Composable
 fun SegundaPantalla(
     uIState: TareaUIState,
-    onBotonInicioPulsado: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-        ) {
-            items(uIState.listaTareas) { tarea ->
-                ListItem(
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .border(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RectangleShape
-                        ),
-                    leadingContent = {
-                        Text(
-                            text = tarea.modulo,
-                            style = MaterialTheme.typography.bodySmall
+    LazyColumn(modifier = modifier) {
+        items(uIState.listaTareas) { tarea ->
+            ListItem(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .border(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RectangleShape
+                    ),
+                leadingContent = {
+                    Text(
+                        text = tarea.modulo,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                },
+                headlineContent = {
+                    Text(
+                        text = tarea.titulo,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = tarea.descripcion,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                },
+                trailingContent = {
+                    if (tarea.urgente) {
+                        Image(
+                            painter = painterResource(R.drawable.urgente),
+                            contentDescription = stringResource(R.string.urgente),
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .padding(10.dp)
                         )
-                    },
-                    headlineContent = {
-                        Text(
-                            text = tarea.titulo,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    },
-                    supportingContent = {
-                        Text(
-                            text = tarea.descripcion,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    },
-                    trailingContent = {
-                        if (tarea.urgente) {
-                            Image(
-                                painter = painterResource(R.drawable.urgente),
-                                contentDescription = stringResource(R.string.urgente),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
-                                    .padding(10.dp)
-                            )
-                        }
                     }
-                )
-            }
+                }
+            )
         }
-
     }
 }

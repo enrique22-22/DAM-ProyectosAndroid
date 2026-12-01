@@ -1,6 +1,7 @@
 package com.example.ud6_ejemplo1.conexion
 
-import com.example.ud6_ejemplo1.modelo.Respuesta
+import com.example.ud6_ejemplo1.modelo.RespuestaNaves
+import com.example.ud6_ejemplo1.modelo.RespuestaPersonajes
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -18,10 +19,10 @@ private val retrofit = Retrofit.Builder()
 
 interface ServicioApi {
     @GET("people")
-    suspend fun obtenerPersonaje(): Respuesta
+    suspend fun obtenerPersonajes(): RespuestaPersonajes
 
     @GET("starships")
-    suspend fun obtenerNaves(): Respuesta
+    suspend fun obtenerNaves(): RespuestaNaves
 }
 
 object Api {

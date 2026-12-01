@@ -61,8 +61,12 @@ fun UD4EjercicioTareasApp(
         ) {
             composable(route = Pantallas.PantallaMaterias.name) {
                 PantallaInicio(
-                    uiState = uiState,
-
+                    uIState = uiState,
+                    onValueChangeTitulo = { viewModel.actualizarTitulo(it) },
+                    onValueChangeDescripcion = { viewModel.actualizarDescripcion(it) },
+                    onClickModulo = { viewModel.actualizarModulo(it) },
+                    onValueChangeUrgente = { viewModel.actualizarUrgente(it) },
+                    onClickInsertarTarea = { viewModel.insertarTarea() },
                     onBotonSiguientePulsado = {
                         navController.navigate(Pantallas.PantallaListas.name)
                     },
@@ -73,9 +77,6 @@ fun UD4EjercicioTareasApp(
             composable(route = Pantallas.PantallaListas.name) {
                 SegundaPantalla(
                     uIState = uiState,
-                    onBotonInicioPulsado = {
-                        navController.popBackStack(Pantallas.PantallaMaterias.name, inclusive = false)
-                    },
                     modifier = Modifier.fillMaxSize()
                 )
             }

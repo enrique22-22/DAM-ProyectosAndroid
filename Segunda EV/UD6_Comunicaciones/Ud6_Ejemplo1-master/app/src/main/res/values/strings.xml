@@ -2,4 +2,8 @@
     <string name="app_name">Ud6_Ejemplo1</string>
     <string name="cargando">Cargando</string>
     <string name="error_de_conexion">Error de conexión</string>
+    <string name="pantalla_personajes">Personajes Star Wars</string>
+    <string name="pantalla_naves">Naves Star Wars</string>
+    <string name="ver_naves">Ver Naves</string>
+    <string name="atras">Atrás</string>
 </resources>
