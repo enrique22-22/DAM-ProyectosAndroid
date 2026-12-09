@@ -22,6 +22,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ud6_ejemplo2.modelo.Personaje
+import com.example.ud6_ejemplo2.modelo.Planetas
 import com.example.ud6_ejemplo2.modelo.RespuestaPlanetas
 import com.example.ud6_ejemplo2.ui.PersonajesUIState
 import com.example.ud6_ejemplo2.ui.PlanetasUIState
@@ -50,27 +52,19 @@ fun PantallaDatos(
     modifier: Modifier = Modifier,
     viewModel: StarWarsViewModel = viewModel(factory = StarWarsViewModel.Factory)
 ) {
-    val personajesUIState = viewModel.personajesUIState
     val planetasUIState = viewModel.planetasUIState
-
-    when (personajesUIState) {
-        is PersonajesUIState.Cargando -> PantallaCargando(modifier = modifier.fillMaxSize())
-        is PersonajesUIState.Exito -> PantallaExito(
-            respuesta = personajesUIState.personajes,
-            modifier = modifier.fillMaxWidth()
-        )
-        is PersonajesUIState.Error -> PantallaError (modifier = modifier.fillMaxWidth())
-    }
 
     when (planetasUIState) {
         is PlanetasUIState.Cargando -> PantallaCargando(modifier = modifier.fillMaxSize())
         is PlanetasUIState.Exito -> PantallaExito(
-            respuesta = planetasUIState.planetas,
+            planetas = planetasUIState.planetas,
             modifier = modifier.fillMaxWidth()
         )
-        is PlanetasUIState.Error -> PantallaError (modifier = modifier.fillMaxWidth())
+        is PlanetasUIState.Error -> PantallaError(modifier = modifier.fillMaxWidth())
     }
 }
+
+
 
 @Composable
 fun PantallaCargando(modifier: Modifier = Modifier) {
@@ -92,26 +86,25 @@ fun PantallaError(modifier: Modifier = Modifier) {
 
 @Composable
 fun PantallaExito(
-    respuesta: RespuestaPlanetas,
+    planetas: List<Planetas>,
     modifier: Modifier = Modifier
-){
+) {
     LazyColumn(modifier = modifier) {
-        items(respuesta.resultadosPlanetas) { planetas ->
+        items(planetas) { planeta ->
             Box(
                 modifier = Modifier.padding(8.dp)
-            ){
+            ) {
                 Column(
-                    modifier= Modifier.fillMaxWidth()
-                ){
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text(
-                        text = planetas.nombre
+                        text = planeta.nombre
                     )
                     Text(
-                        text = planetas.terreno
+                        text = planeta.terreno
                     )
                     HorizontalDivider()
                 }
-
             }
         }
     }

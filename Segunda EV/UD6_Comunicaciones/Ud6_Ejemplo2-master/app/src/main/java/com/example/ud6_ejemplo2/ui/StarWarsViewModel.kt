@@ -47,7 +47,7 @@ class StarWarsViewModel(private val starWarsRepositorio: StarWarsRepositorio) : 
             personajesUIState = PersonajesUIState.Cargando
             personajesUIState = try {
                 val listaPersonajes = starWarsRepositorio.obtenerPersonajes()
-                PersonajesUIState.Exito(listaPersonajes)
+                PersonajesUIState.Exito(listaPersonajes.resultadosPersonajes)
             } catch (e: IOException){
                 PersonajesUIState.Error
             } catch (e: HttpException){
@@ -61,7 +61,7 @@ class StarWarsViewModel(private val starWarsRepositorio: StarWarsRepositorio) : 
             planetasUIState = PlanetasUIState.Cargando
             planetasUIState = try {
                 val listaPlanetas = starWarsRepositorio.obtenerPlanetas()
-                PlanetasUIState.Exito(listaPlanetas)
+                PlanetasUIState.Exito(listaPlanetas.resultadosPlanetas)
             } catch (e: IOException){
                 PlanetasUIState.Error
             } catch (e: HttpException){
