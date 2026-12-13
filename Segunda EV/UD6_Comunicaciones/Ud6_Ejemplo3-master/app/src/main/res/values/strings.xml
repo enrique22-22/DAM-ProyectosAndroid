@@ -10,4 +10,10 @@
     <string name="nombre">Nombre</string>
     <string name="apellidos">apellidos</string>
     <string name="email">email</string>
+    <string name="coches">Coches</string>
+    <string name="insertar_coche">Insertar coche</string>
+    <string name="actualizar_coche">Actualizar coche</string>
+    <string name="marca">Marca</string>
+    <string name="modelo">Modelo</string>
+    <string name="matricula">Matrícula</string>
 </resources>

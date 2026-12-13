@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ud6_ejemplo3.TrabajadorAplicacion
 import com.example.ud6_ejemplo3.datos.TrabajadorRepositorio
+import com.example.ud6_ejemplo3.modelo.Coche
 import com.example.ud6_ejemplo3.modelo.Trabajador
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -26,6 +27,16 @@ sealed interface TrabajadorUIState {
     object Cargando : TrabajadorUIState
 }
 
+sealed interface CocheUIState {
+    data class ObtenerExito(val coches: List<Coche>) : CocheUIState
+    data class CrearExito(val coche: Coche) : CocheUIState
+    data class ActualizarExito(val coche: Coche) : CocheUIState
+    data class EliminarExito(val id: String) : CocheUIState
+
+    object Error : CocheUIState
+    object Cargando : CocheUIState
+}
+
 class TrabajadorViewModel(private val trabajadorRepositorio: TrabajadorRepositorio) : ViewModel() {
     var trabajadorUIState: TrabajadorUIState by mutableStateOf(TrabajadorUIState.Cargando)
         private set
@@ -33,12 +44,82 @@ class TrabajadorViewModel(private val trabajadorRepositorio: TrabajadorRepositor
     var trabajadorPulsado: Trabajador by mutableStateOf(Trabajador("", "", "", ""))
         private set
 
+    var cocheUIState: CocheUIState by mutableStateOf(CocheUIState.Cargando)
+        private set
+
+    var cochePulsado: Coche by mutableStateOf(Coche("", "", "", ""))
+        private set
+
+    fun actualizarCochePulsado(coche: Coche) {
+        cochePulsado = coche
+    }
+
     fun actualizarTrabajadorPulsado(trabajador: Trabajador){
         trabajadorPulsado = trabajador
     }
 
     init{
         obtenerTrabajadores()
+        obtenerCoches()
+    }
+
+    fun obtenerCoches() {
+        viewModelScope.launch {
+            cocheUIState = CocheUIState.Cargando
+            cocheUIState = try {
+                val listaCoches = trabajadorRepositorio.obtenerCoches()
+                CocheUIState.ObtenerExito(listaCoches)
+            } catch (e: IOException) {
+                CocheUIState.Error
+            } catch (e: HttpException) {
+                CocheUIState.Error
+            }
+        }
+    }
+
+    fun insertarCoche(coche: Coche) {
+        viewModelScope.launch {
+            cocheUIState = CocheUIState.Cargando
+            cocheUIState = try {
+                val cocheInsertado = trabajadorRepositorio.insertarCoche(coche)
+                CocheUIState.CrearExito(cocheInsertado)
+            } catch (e: IOException) {
+                CocheUIState.Error
+            } catch (e: HttpException) {
+                CocheUIState.Error
+            }
+        }
+    }
+
+    fun actualizarCoche(id: String, coche: Coche) {
+        viewModelScope.launch {
+            cocheUIState = CocheUIState.Cargando
+            cocheUIState = try {
+                val cocheActualizado = trabajadorRepositorio.actualizarCoche(
+                    id = id,
+                    coche = coche
+                )
+                CocheUIState.ActualizarExito(cocheActualizado)
+            } catch (e: IOException) {
+                CocheUIState.Error
+            } catch (e: HttpException) {
+                CocheUIState.Error
+            }
+        }
+    }
+
+    fun eliminarCoche(id: String) {
+        viewModelScope.launch {
+            cocheUIState = CocheUIState.Cargando
+            cocheUIState = try {
+                trabajadorRepositorio.eliminarCoche(id)
+                CocheUIState.EliminarExito(id)
+            } catch (e: IOException) {
+                CocheUIState.Error
+            } catch (e: HttpException) {
+                CocheUIState.Error
+            }
+        }
     }
 
     fun obtenerTrabajadores() {

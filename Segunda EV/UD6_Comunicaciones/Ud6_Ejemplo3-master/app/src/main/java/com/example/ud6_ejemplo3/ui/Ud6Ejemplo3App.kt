@@ -11,6 +11,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -25,22 +26,28 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.ud6_ejemplo3.R
 import com.example.ud6_ejemplo3.ui.pantallas.PantallaActualizar
+import com.example.ud6_ejemplo3.ui.pantallas.PantallaActualizarCoche
+import com.example.ud6_ejemplo3.ui.pantallas.PantallaCoches
 import com.example.ud6_ejemplo3.ui.pantallas.PantallaInicio
 import com.example.ud6_ejemplo3.ui.pantallas.PantallaInsertar
+import com.example.ud6_ejemplo3.ui.pantallas.PantallaInsertarCoche
 import com.example.ud6_ejemplo3.ui.theme.add
 import com.example.ud6_ejemplo3.ui.theme.arrow_back
 
 enum class Pantallas(@StringRes val titulo: Int) {
     Inicio(titulo = R.string.pantalla_inicio),
     Insertar(titulo = R.string.insertar),
-    Actualizar(titulo = R.string.actualizar)
+    Actualizar(titulo = R.string.actualizar),
+    Coches(titulo = R.string.coches),
+    InsertarCoche(titulo = R.string.insertar_coche),
+    ActualizarCoche(titulo = R.string.actualizar_coche)
 }
 
 @Composable
 fun Ud6Ejemplo3App(
     viewModel: TrabajadorViewModel = viewModel(factory = TrabajadorViewModel.Factory),
     navController: NavHostController = rememberNavController()
-){
+) {
     val pilaRetroceso by navController.currentBackStackEntryAsState()
 
     val pantallaActual = Pantallas.valueOf(
@@ -52,17 +59,27 @@ fun Ud6Ejemplo3App(
             AppTopBar(
                 pantallaActual = pantallaActual,
                 puedeNavegarAtras = navController.previousBackStackEntry != null,
-                onNavegarAtras = {navController.navigateUp()}
+                onNavegarAtras = { navController.navigateUp() },
+                onIrACoches = { navController.navigate(Pantallas.Coches.name) }
             )
         },
         floatingActionButton = {
-            if(pantallaActual.titulo == R.string.pantalla_inicio) {
+            if (pantallaActual == Pantallas.Inicio) {
                 FloatingActionButton(
                     onClick = { navController.navigate(route = Pantallas.Insertar.name) }
                 ) {
                     Icon(
                         imageVector = add,
                         contentDescription = stringResource(id = R.string.insertar_trabajador)
+                    )
+                }
+            } else if (pantallaActual == Pantallas.Coches) {
+                FloatingActionButton(
+                    onClick = { navController.navigate(route = Pantallas.InsertarCoche.name) }
+                ) {
+                    Icon(
+                        imageVector = add,
+                        contentDescription = stringResource(id = R.string.insertar_coche)
                     )
                 }
             }
@@ -74,19 +91,17 @@ fun Ud6Ejemplo3App(
             navController = navController,
             startDestination = Pantallas.Inicio.name,
             modifier = Modifier.padding(innerPadding)
-        ){
-            // Grafo de las rutas
+        ) {
             composable(route = Pantallas.Inicio.name) {
                 PantallaInicio(
                     appUIState = uiState,
-                    onTrabajadoresObtenidos = {viewModel.obtenerTrabajadores()},
-                    onTrabajadorEliminado = {viewModel.eliminarTrabajador(it) },
+                    onTrabajadoresObtenidos = { viewModel.obtenerTrabajadores() },
+                    onTrabajadorEliminado = { viewModel.eliminarTrabajador(it) },
                     onTrabajadorPulsado = {
                         viewModel.actualizarTrabajadorPulsado(it)
                         navController.navigate(Pantallas.Actualizar.name)
                     },
-                    modifier = Modifier
-                        .fillMaxSize()
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             composable(route = Pantallas.Insertar.name) {
@@ -95,8 +110,7 @@ fun Ud6Ejemplo3App(
                         viewModel.insertarTrabajador(it)
                         navController.popBackStack(Pantallas.Inicio.name, inclusive = false)
                     },
-                    modifier = Modifier
-                        .fillMaxSize()
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             composable(route = Pantallas.Actualizar.name) {
@@ -106,34 +120,72 @@ fun Ud6Ejemplo3App(
                         viewModel.actualizarTrabajador(it.id, it)
                         navController.popBackStack(Pantallas.Inicio.name, inclusive = false)
                     },
-                    modifier = Modifier
-                        .fillMaxSize()
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            composable(route = Pantallas.Coches.name) {
+                PantallaCoches(
+                    appUIState = viewModel.cocheUIState,
+                    onCochesObtenidos = { viewModel.obtenerCoches() },
+                    onCocheEliminado = { viewModel.eliminarCoche(it) },
+                    onCochePulsado = {
+                        viewModel.actualizarCochePulsado(it)
+                        navController.navigate(Pantallas.ActualizarCoche.name)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            composable(route = Pantallas.InsertarCoche.name) {
+                PantallaInsertarCoche(
+                    onInsertarPulsado = {
+                        viewModel.insertarCoche(it)
+                        navController.popBackStack(Pantallas.Coches.name, inclusive = false)
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            composable(route = Pantallas.ActualizarCoche.name) {
+                PantallaActualizarCoche(
+                    coche = viewModel.cochePulsado,
+                    onCocheActualizado = {
+                        viewModel.actualizarCoche(it.id, it)
+                        navController.popBackStack(Pantallas.Coches.name, inclusive = false)
+                    },
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
     }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
     pantallaActual: Pantallas,
     puedeNavegarAtras: Boolean,
     onNavegarAtras: () -> Unit,
+    onIrACoches: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     TopAppBar(
         title = { Text(text = stringResource(id = pantallaActual.titulo)) },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),
         navigationIcon = {
-            if(puedeNavegarAtras) {
+            if (puedeNavegarAtras) {
                 IconButton(onClick = onNavegarAtras) {
                     Icon(
                         imageVector = arrow_back,
                         contentDescription = stringResource(id = R.string.atras)
                     )
+                }
+            }
+        },
+        actions = {
+            if (pantallaActual == Pantallas.Inicio) {
+                TextButton(onClick = onIrACoches) {
+                    Text(text = stringResource(id = R.string.coches))
                 }
             }
         },

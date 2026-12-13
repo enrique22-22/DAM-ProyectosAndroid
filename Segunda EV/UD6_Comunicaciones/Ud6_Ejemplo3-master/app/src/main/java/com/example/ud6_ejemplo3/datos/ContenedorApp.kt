@@ -11,7 +11,7 @@ interface ContenedorApp {
 }
 
 class TrabajadorContenedorApp : ContenedorApp {
-    private val baseUrl = "http://192.168.0.44:3000"
+    private val baseUrl = "http://192.168.1.15:3000"
 
     private val json = Json { ignoreUnknownKeys = true }
 

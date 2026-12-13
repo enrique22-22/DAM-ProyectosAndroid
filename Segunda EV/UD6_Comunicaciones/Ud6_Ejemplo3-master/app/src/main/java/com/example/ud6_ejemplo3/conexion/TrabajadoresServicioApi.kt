@@ -1,5 +1,6 @@
 package com.example.ud6_ejemplo3.conexion
 
+import com.example.ud6_ejemplo3.modelo.Coche
 import com.example.ud6_ejemplo3.modelo.Trabajador
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -11,9 +12,27 @@ import retrofit2.http.Path
 interface TrabajadoresServicioApi {
     @GET("trabajadores")
     suspend fun obtenerTrabajadores(): List<Trabajador>
-
     //@GET("trabajadores/{id}")
     //suspend fun obtenerTrabajador(@Path("id") id: String): Trabajador
+
+    @GET("coches")
+    suspend fun obtenerCoches(): List<Coche>
+
+    @POST("coches")
+    suspend fun insertarCoche(
+        @Body coche: Coche
+    ): Coche
+
+    @PUT("coches/{id}")
+    suspend fun actualizarCoche(
+        @Path("id") id: String,
+        @Body coche: Coche
+    ): Coche
+
+    @DELETE("coches/{id}")
+    suspend fun eliminarCoche(
+        @Path("id") id: String
+    ): Coche
 
     @POST("trabajadores")
     suspend fun insertarTrabajador(
