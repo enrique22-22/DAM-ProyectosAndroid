@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ud6_ejemplo3.TrabajadorAplicacion
 import com.example.ud6_ejemplo3.datos.TrabajadorRepositorio
 import com.example.ud6_ejemplo3.modelo.Coche
+import com.example.ud6_ejemplo3.modelo.Departamento
 import com.example.ud6_ejemplo3.modelo.Trabajador
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -37,18 +38,37 @@ sealed interface CocheUIState {
     object Cargando : CocheUIState
 }
 
+sealed interface DepartamentoUIState {
+    data class ObtenerExito(val departamento: Departamento) : DepartamentoUIState
+    data class ActualizarExito(val departamento: Departamento) : DepartamentoUIState
+
+    object Error : DepartamentoUIState
+    object Cargando : DepartamentoUIState
+}
+
 class TrabajadorViewModel(private val trabajadorRepositorio: TrabajadorRepositorio) : ViewModel() {
     var trabajadorUIState: TrabajadorUIState by mutableStateOf(TrabajadorUIState.Cargando)
         private set
-
     var trabajadorPulsado: Trabajador by mutableStateOf(Trabajador("", "", "", ""))
         private set
 
+
     var cocheUIState: CocheUIState by mutableStateOf(CocheUIState.Cargando)
         private set
-
     var cochePulsado: Coche by mutableStateOf(Coche("", "", "", ""))
         private set
+
+
+    var departamentoUIState: DepartamentoUIState by mutableStateOf(DepartamentoUIState.Cargando)
+        private set
+    var departamentoPulsado : Departamento by mutableStateOf(Departamento("", ""))
+        private set
+
+
+
+    fun actualizarDepartamentoPulsado(departamento: Departamento) {
+        departamentoPulsado = departamento
+    }
 
     fun actualizarCochePulsado(coche: Coche) {
         cochePulsado = coche
@@ -60,8 +80,42 @@ class TrabajadorViewModel(private val trabajadorRepositorio: TrabajadorRepositor
 
     init{
         obtenerTrabajadores()
+        //obtenerDepartamento()
         obtenerCoches()
     }
+
+
+    fun obtenerDepartamento() {
+        viewModelScope.launch {
+            departamentoUIState = DepartamentoUIState.Cargando
+            departamentoUIState = try {
+                val departamento = trabajadorRepositorio.obtenerDepartamento()
+                DepartamentoUIState.ObtenerExito(departamento)
+            } catch (e: IOException) {
+                DepartamentoUIState.Error
+            } catch (e: HttpException) {
+                DepartamentoUIState.Error
+            }
+        }
+    }
+
+    fun actualizarDepartamento(id: String, departamento: Departamento) {
+        viewModelScope.launch {
+            departamentoUIState = DepartamentoUIState.Cargando
+            departamentoUIState = try {
+                val departamentoActualizado = trabajadorRepositorio.actualizarDepartamento(
+                    id = id,
+                    departamento = departamento
+                )
+                DepartamentoUIState.ActualizarExito(departamentoActualizado)
+            } catch (e: IOException) {
+                DepartamentoUIState.Error
+            } catch (e: HttpException) {
+                DepartamentoUIState.Error
+            }
+        }
+    }
+
 
     fun obtenerCoches() {
         viewModelScope.launch {

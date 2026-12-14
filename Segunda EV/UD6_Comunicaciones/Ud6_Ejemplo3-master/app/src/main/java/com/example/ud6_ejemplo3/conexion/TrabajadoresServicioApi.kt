@@ -1,6 +1,7 @@
 package com.example.ud6_ejemplo3.conexion
 
 import com.example.ud6_ejemplo3.modelo.Coche
+import com.example.ud6_ejemplo3.modelo.Departamento
 import com.example.ud6_ejemplo3.modelo.Trabajador
 import retrofit2.http.Body
 import retrofit2.http.DELETE

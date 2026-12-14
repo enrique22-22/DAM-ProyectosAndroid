@@ -94,6 +94,9 @@ fun PantallaListaTrabajadores(
                     Text(
                         text = trabajador.email
                     )
+                    Text(
+                        text = trabajador.nominas.toString()
+                    )
                     HorizontalDivider()
                 }
             }
